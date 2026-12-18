@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 
 COPY --link . .
 
-RUN bun compile && \
+RUN bun run build && \
   chmod +x ./dist/app
 
 FROM gcr.io/distroless/base-debian12:nonroot

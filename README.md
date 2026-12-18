@@ -48,7 +48,7 @@ bun dev
 **Option 1:** Build app and run standalone binary:
 
 ```bash
-bun compile
+bun run build
 bun start
 ```
 

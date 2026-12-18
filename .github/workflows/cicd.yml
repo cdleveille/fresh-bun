@@ -17,4 +17,4 @@ jobs:
       - run: bun install --ignore-scripts --frozen-lockfile
       - run: bun biome ci .
       - run: bun check
-      - run: bun compile
+      - run: bun run build
