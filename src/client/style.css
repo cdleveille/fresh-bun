@@ -249,18 +249,18 @@ a,
   transition: opacity 0.15s ease;
 }
 
-a:hover,
-.link-btn:hover {
-  opacity: 0.75;
-  text-decoration: underline;
-}
-
 .link-btn {
   background: none;
   border: none;
   padding: 0;
   font: inherit;
   cursor: pointer;
+}
+
+a:hover,
+.link-btn:hover {
+  opacity: 0.75;
+  text-decoration: underline;
 }
 
 p {
