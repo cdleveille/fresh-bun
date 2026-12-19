@@ -1,5 +1,6 @@
 app = "fresh-bun"
 primary_region = "bos"
+swap_size_mb = 512
 
 [[services]]
   auto_stop_machines = false
