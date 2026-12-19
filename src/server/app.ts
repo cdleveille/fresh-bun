@@ -14,12 +14,13 @@ app.route("/api", api);
 
 app.all("/socket.io/*", c => ws.handleRequest(c.req.raw, c.env));
 
-if (IS_PROD) serveStatic(app);
+const staticRoutes = IS_PROD ? await serveStatic(app) : {};
 
 const server = Bun.serve({
   port: PORT,
   development: !IS_PROD,
   ...ws.handler(),
+  routes: staticRoutes,
   fetch: app.fetch,
   error(error) {
     console.error(error);

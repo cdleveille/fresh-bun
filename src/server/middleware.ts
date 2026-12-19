@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { zValidator } from "@hono/zod-validator";
-import type { Hono, ValidationTargets } from "hono";
+import { Hono, type ValidationTargets } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
@@ -44,13 +44,33 @@ const secureHeadersMiddleware = secureHeaders({
   },
 });
 
-export const serveStatic = (app: Hono<TAppEnv>) => {
-  app.get("/*", secureHeadersMiddleware, async c => {
-    const path = c.req.path === "/" ? "/index.html" : c.req.path;
-    const filePath = staticAssets[path] ?? staticAssets["/index.html"];
-    if (!filePath) return c.notFound();
-    return new Response(Bun.file(filePath));
-  });
+const getSecureHeaders = async () => {
+  const res = await new Hono().get("*", secureHeadersMiddleware, c => c.body(null)).request("/");
+  return Object.fromEntries(res.headers);
+};
+
+export const serveStatic = async (app: Hono<TAppEnv>) => {
+  const secureHeaders = await getSecureHeaders();
+  const routes: Record<string, { GET: Response; HEAD: Response }> = {};
+  let index: { body: Uint8Array<ArrayBuffer>; init: ResponseInit } | undefined;
+
+  for (const [path, filePath] of Object.entries(staticAssets)) {
+    const file = Bun.file(filePath);
+    const body = await file.bytes();
+    const init = { headers: { ...secureHeaders, "Content-Type": file.type } };
+    const res = new Response(body, init);
+    routes[path] = { GET: res, HEAD: res };
+    if (path === "/index.html") index = { body, init };
+  }
+
+  if (index) {
+    const { body, init } = index;
+    const indexRoute = routes["/index.html"];
+    if (indexRoute) routes["/"] = indexRoute;
+    app.get("/*", () => new Response(body, init));
+  }
+
+  return routes;
 };
 
 export const corsMiddleware = cors({ origin: AppInfo.url });
