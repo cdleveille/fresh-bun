@@ -13,7 +13,7 @@
     "dev:server": "bun --hot src/server/app.ts",
     "dev": "bun --parallel dev:client dev:server",
     "build:client": "bunx --bun vite build && bun src/scripts/workbox.ts",
-    "build:server": "bun src/scripts/assets.ts && bun compile --minify --external supports-color --outfile dist/app src/server/app.ts",
+    "build:server": "bun src/scripts/assets.ts && bun src/scripts/compile.ts --minify --outfile dist/app src/server/app.ts",
     "build": "bun build:client && bun build:server && bun src/scripts/clean.ts",
     "start": "./dist/app"
   },
